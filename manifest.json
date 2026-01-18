@@ -1,0 +1,17 @@
+{
+  "name": "My Roof Garden",
+  "short_name": "My Garden",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f8e9",
+  "theme_color": "#2e7d32",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://i.postimg.cc/6QvJRG3F/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoSpace Garden</title>
+    
+    <!-- 🟢 3 & 4. Mobile Status Bar Color & Manifest -->
+    <meta name="theme-color" content="#2e7d32"> <!-- স্ট্যাটাস বার সবুজ হবে -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/6QvJRG3F/android-chrome-512x512.png">
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 🟢 1. SweetAlert2 CSS (Cute Popups) -->
+    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bulma/bulma.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Ambient Background Blobs (অ্যানিমেশন ব্যাকগ্রাউন্ড) -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- Header -->
+    <header class="app-header glass">
+        <div class="header-content">
+            <div>
+                <span class="greeting">Good Morning ☀️</span>
+                <h3>My Garden</h3>
+            </div>
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content-area">
+
+        <!-- 1. HOME DASHBOARD (Bento Grid Style) -->
+        <section id="tab-home" class="active-section">
+            <div class="bento-grid">
+                <div class="bento-box glass highlight">
+                    <div class="icon-box"><i class="fas fa-leaf"></i></div>
+                    <h2 id="totalPlantsDisplay">0</h2>
+                    <p>জীবন্ত গাছ</p>
+                </div>
+                <div class="bento-box glass">
+                    <div class="icon-box cost"><i class="fas fa-wallet"></i></div>
+                    <h2 id="totalCostDisplay">0৳</h2>
+                    <p>মোট বিনিয়োগ</p>
+                </div>
+                <!-- Weather Card (Updated with IDs) -->
+                <div class="bento-box glass wide">
+                    <div class="weather-info">
+                        <!-- ডায়নামিক আইকন আসবে -->
+                        <img id="weatherIcon" src="https://openweathermap.org/img/wn/02d@2x.png" style="width:50px; height:50px;">
+                        
+                        <div>
+                            <!-- ডায়নামিক টেম্পারেচার -->
+                            <h4 id="weatherTemp">লোড হচ্ছে... 🌡️</h4>
+                            <!-- ডায়নামিক লোকেশন ও বর্ণনা -->
+                            <p id="weatherDesc">লোকেশন খোঁজা হচ্ছে...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="section-label">সদ্য যুক্ত 🌱</h4>
+            <div id="recentList" class="horizontal-scroll">
+                <!-- JS will load items here -->
+                <div class="skeleton-card"></div>
+            </div>
+        </section>
+
+        <!-- 2. TREES GALLERY -->
+        <section id="tab-tree" class="hidden-section">
+            <div class="search-wrapper glass">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchBox" placeholder="Search plants...">
+            </div>
+            <div id="plantList" class="masonry-grid">
+                <!-- JS loads plants here -->
+            </div>
+        </section>
+
+        <!-- 3. ADMIN (Add Plant) -->
+        <section id="tab-admin" class="hidden-section">
+            <div class="glass form-card">
+                <h2>New Plant 🌿</h2>
+                <form id="plantForm">
+                    <div class="input-group">
+                        <input type="text" id="plantName" placeholder=" " required>
+                        <label>Name</label>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="input-group">
+                            <select id="plantType">
+                                <option value="Seed">Seed</option>
+                                <option value="Sapling">Sapling</option>
+                                <option value="Cutting">Cutting</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <input type="number" id="plantCost" placeholder=" " required>
+                            <label>Cost (৳)</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <select id="plantCategory">
+                            <option value="Tree">সাধারণ গাছ (Tree)</option>
+                            <option value="Vine">লতা গাছ (Vine/Lota)</option>
+                            <option value="Herb">শাক/ছোট গাছ (Herb)</option>
+                        </select>
+                        <label>Growth Type</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="date" id="plantDate" required>
+                    </div>
+
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="plantImage" accept="image/*" hidden>
+                        <label for="plantImage" class="upload-btn">
+                            <i class="fas fa-camera"></i> <span>Choose Photo</span>
+                        </label>
+                        <div id="fileChosen">No file chosen</div>
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        <span>Save to Garden</span> <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <p id="loadingText">Uploading...</p>
+                </form>
+            </div>
+        </section>
+
+        <!-- 4. PROFIT & STATS -->
+        <section id="tab-profit" class="hidden-section">
+            <div class="glass balance-card">
+                <div class="balance-row">
+                    <div>
+                        <span>মোট ব্যয় (Expense)</span>
+                        <h2 id="totalExpenseDisplay" style="color:#ef4444">0 ৳</h2>
+                    </div>
+                    <div style="border-left:1px solid #ddd; padding-left:15px;">
+                        <span>মোট আয় (Income)</span>
+                        <h2 id="totalIncomeDisplay" style="color:#10b981">0 ৳</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- নতুন ট্রানজেকশন বাটন -->
+            <button class="add-trans-btn" onclick="openTransModal()">
+                <i class="fas fa-plus"></i> নতুন হিসাব
+            </button>
+            
+            <h4 class="section-label">লেনদেনের ইতিহাস</h4>
+            <ul id="expenseList" class="glass-list">
+                <!-- JS loads list -->
+            </ul>
+        </section>
+
+        <!-- 3. GUIDE TAB (Updated Content) -->
+        <section id="tab-guide" class="hidden-section">
+            <h2 class="section-title" style="margin-bottom: 20px; font-size: 1.5rem; color: var(--dark);">বাগান সহায়িকা 📚</h2>
+            
+            <div class="guide-container">
+                
+                <!-- টিপস ১: ঋতুভিত্তিক -->
+                <div class="guide-card glass">
+                    <div class="guide-header">
+                        <div class="g-icon summer"><i class="fas fa-sun"></i></div>
+                        <h3>মৌসুমী ক্যালেন্ডার</h3>
+                    </div>
+                    <div class="guide-body">
+                        <p><strong>গ্রীষ্মকাল (মার্চ-জুন):</strong> ঢেঁড়স, পুঁইশাক, বেগুন, মরিচ, করলা।</p>
+                        <p style="margin-top:5px;"><strong>শীতকাল (অক্টোবর-জানু):</strong> টমেটো, ফুলকপি, ধনেপাতা, পালংশাক, লাউ।</p>
+                    </div>
+                </div>
+
+                <!-- টিপস ২: পানি -->
+                <div class="guide-card glass">
+                    <div class="guide-header">
+                        <div class="g-icon water"><i class="fas fa-tint"></i></div>
+                        <h3>পানির নিয়ম</h3>
+                    </div>
+                    <div class="guide-body">
+                        <ul>
+                            <li>✅ সকালে (৮টার আগে) ও বিকেলে পানি দিন।</li>
+                            <li>❌ ভরদুপুরে কড়া রোদে পানি দেবেন না।</li>
+                            <li>💡 মাটি আঙুল দিয়ে ছুঁয়ে দেখুন, শুকনা মনে হলে তবেই পানি দিন।</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- টিপস ৩: সার -->
+                <div class="guide-card glass">
+                    <div class="guide-header">
+                        <div class="g-icon food"><i class="fas fa-poop"></i></div>
+                        <h3>সার ও পুষ্টি</h3>
+                    </div>
+                    <div class="guide-body">
+                        <p><strong>সরিষার খৈল:</strong> প্রতি ১৫ দিন অন্তর পচা খৈলের পানি দিন (গাছের বৃদ্ধির জন্য)।</p>
+                        <p style="margin-top:5px;"><strong>হাড়ের গুঁড়া:</strong> ফল ও ফুল আসার আগে মাটিতে মেশান।</p>
+                    </div>
+                </div>
+
+                <!-- টিপস ৪: পোকামাকড় -->
+                <div class="guide-card glass">
+                    <div class="guide-header">
+                        <div class="g-icon bug"><i class="fas fa-bug"></i></div>
+                        <h3>পোকামাকড় দমন</h3>
+                    </div>
+                    <div class="guide-body">
+                        <p>গাছে পোকা দেখলে <strong>নিম তেল (Neem Oil)</strong> স্প্রে করুন। সাবান পানি স্প্রে করলেও জাব পোকা দূর হয়।</p>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- ফিউচার প্ল্যান মেসেজ -->
+            <div style="text-align:center; padding:20px; color:#94a3b8; font-size:0.8rem;">
+                <p>Coming Soon: Expert Video Tutorials 🎥</p>
+            </div>
+        </section>
+
+        <!-- 2. Detail View Popup -->
+        <section id="plant-detail" class="detail-popup hidden-section glass">
+            <div class="detail-header">
+                <button onclick="closeDetail()" class="back-btn"><i class="fas fa-arrow-left"></i></button>
+                <h3>Plant Details</h3>
+                <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+            </div>
+            
+            <div class="detail-content">
+                <div class="detail-img-wrapper">
+                    <img id="detailImg" src="" alt="">
+                    <span id="detailBadge" class="category-badge">Tree</span>
+                </div>
+                
+                <div class="detail-info">
+                    <h1 id="detailName">Plant Name</h1>
+                    <div class="detail-meta">
+                        <span><i class="fas fa-seedling"></i> <b id="detailType">Seed</b></span>
+                        <span><i class="fas fa-calendar-alt"></i> <b id="detailDate">Date</b></span>
+                    </div>
+                    
+                    <div class="stat-row">
+                        <div class="stat-item">
+                            <small>বয়স</small>
+                            <h3 id="detailAge">0 Days</h3>
+                        </div>
+                        <div class="stat-item">
+                            <small>খরচ</small>
+                            <h3 id="detailCost" style="color:red;">0 ৳</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="notes-area glass">
+                        <h4>📝 নোট / যত্ন</h4>
+                        <p>এখানে ভবিষ্যতে গাছের যত্ন বা সার দেওয়ার আপডেট অ্যাড করা যাবে।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transaction Modal -->
+        <!-- 🔴 ফিক্স: class এর মধ্যে 'hidden-section' যোগ করা হয়েছে যাতে অটোমেটিক ওপেন না হয় -->
+        <div id="transModal" class="modal-overlay glass hidden-section">
+            <div class="modal-content">
+                <h3>💰 নতুন হিসাব যুক্ত করুন</h3>
+                
+                <form id="transForm">
+                    <!-- আয় নাকি ব্যয় -->
+                    <div class="trans-type-selector">
+                        <input type="radio" name="transType" id="typeExpense" value="Expense" checked>
+                        <label for="typeExpense" class="type-btn exp">ব্যয় 💸</label>
+
+                        <input type="radio" name="transType" id="typeIncome" value="Income">
+                        <label for="typeIncome" class="type-btn inc">আয় 💵</label>
+                    </div>
+
+                    <!-- 🔴 আপডেট: ইনপুট ফিল্ড + সাজেশন লিস্ট -->
+                    <div class="input-group">
+                        <input type="text" id="transItemName" list="itemSuggestions" placeholder=" " required>
+                        <label>কি বাবদ খরচ/আয়? (নাম লিখুন)</label>
+                        
+                        <!-- এই লিস্টটা টাইপ করার সময় সাজেশন হিসেবে আসবে -->
+                        <datalist id="itemSuggestions">
+                            <option value="Fertilizer (সার)">
+                            <option value="Cocopit">
+                            <option value="Pot (টব)">
+                            <option value="Tools (কাঁচি/শাওল)">
+                            <option value="Seeds (বীজ)">
+                            <option value="Pesticide (কীটনাশক)">
+                            <!-- JS দিয়ে এখানে তোমার গাছের নামগুলোও ঢুকে যাবে -->
+                        </datalist>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="number" id="transAmount" placeholder=" " required>
+                        <label>টাকার পরিমাণ</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="transNote" placeholder=" ">
+                        <label>নোট (অপশনাল)</label>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="date" id="transDate" required>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" onclick="closeTransModal()" class="cancel-btn">বাতিল</button>
+                        <button type="submit" class="save-btn">সেভ করুন</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Floating Dock Navigation -->
+    <nav class="dock-nav glass">
+        <button class="nav-item active" onclick="switchTab('tab-home', this)">
+            <i class="fas fa-home"></i>
+        </button>
+        <button class="nav-item" onclick="switchTab('tab-tree', this)">
+            <i class="fas fa-tree"></i>
+        </button>
+        
+        <!-- Center Floating Action Button -->
+        <div class="fab-wrapper">
+            <button class="fab-btn" onclick="switchTab('tab-admin', document.getElementById('admin-dummy'))">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+
+        <button class="nav-item" id="admin-dummy" style="display:none"></button> <!-- Dummy for logic -->
+
+        <button class="nav-item" onclick="switchTab('tab-profit', this)">
+            <i class="fas fa-chart-pie"></i>
+        </button>
+        <button class="nav-item" onclick="switchTab('tab-guide', this)"> <!-- Guide logic same as before -->
+            <i class="fas fa-book"></i>
+        </button>
+    </nav>
+
+    <!-- 🟢 2. Global Loading Overlay (body এর একদম শেষে script এর আগে বসাবে) -->
+    <div id="globalLoader" class="loader-overlay hidden-loader">
+        <div class="spinner-box">
+            <i class="fas fa-leaf fa-spin"></i>
+            <p>Processing... 🌱</p>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        // Tab Switcher Logic
+        window.switchTab = function(tabId, btn) {
+            document.querySelectorAll('section').forEach(s => {
+                s.classList.remove('active-section');
+                s.classList.add('hidden-section');
+            });
+            document.getElementById(tabId).classList.remove('hidden-section');
+            document.getElementById(tabId).classList.add('active-section');
+
+            // Nav active state
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            if(btn && btn.classList.contains('nav-item')) btn.classList.add('active');
+            
+            // Handle FAB active state specially
+            if(tabId === 'tab-admin') {
+                document.querySelector('.fab-btn').classList.add('active-fab');
+            } else {
+                document.querySelector('.fab-btn').classList.remove('active-fab');
+            }
+        }
+
+        // File name display logic
+        document.getElementById('plantImage').addEventListener('change', function(){
+            document.getElementById('fileChosen').textContent = this.files[0].name;
+        });
+    </script>
+</body>
+</html>
